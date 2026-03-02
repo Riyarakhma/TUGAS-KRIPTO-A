@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CryptoCipher — Enkripsi & Dekripsi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">Python · Flask · Kriptografi 2026</div>
+    <h1>CRYPTO<span>CIPHER</span></h1>
+    <p class="sub">Vigenere · Affine · Playfair · Hill · Enigma</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="vigenere">① VIGENERE</button>
+    <button class="tab" data-tab="affine">② AFFINE</button>
+    <button class="tab" data-tab="playfair">③ PLAYFAIR</button>
+    <button class="tab" data-tab="hill">④ HILL</button>
+    <button class="tab" data-tab="enigma">⑤ ENIGMA</button>
+  </nav>
+
+  <!-- VIGENERE -->
+  <section id="tab-vigenere" class="panel active">
+    <div class="info">
+      <b>VIGENERE CIPHER</b> — Polyalphabetic substitution.
+      Enkripsi: <code>E(x) = (p + k) mod 26</code> &nbsp;|&nbsp;
+      Dekripsi: <code>D(x) = (c - k + 26) mod 26</code>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">INPUT</div>
+        <label>Plaintext / Ciphertext</label>
+        <textarea id="vig-text" placeholder="Ketik teks..."></textarea>
+        <label>Kunci</label>
+        <input type="text" id="vig-key" placeholder="contoh: KUNCI">
+        <div class="btns">
+          <button class="btn-e" onclick="send('vigenere','encrypt')">🔒 ENKRIPSI</button>
+          <button class="btn-d" onclick="send('vigenere','decrypt')">🔓 DEKRIPSI</button>
+          <button class="btn-c" onclick="clr('vig')">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">OUTPUT</div>
+        <label>Hasil</label>
+        <div class="out" id="vig-result">—</div>
+        <button class="copy" onclick="cp('vig-result')">⎘ Salin</button>
+        <div class="example">
+          <b>Contoh:</b><br>
+          Plaintext &nbsp;: HELLOWORLD<br>
+          Kunci &nbsp;&nbsp;&nbsp;&nbsp;: KUNCI<br>
+          Ciphertext: RULLIMYVNU
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AFFINE -->
+  <section id="tab-affine" class="panel">
+    <div class="info">
+      <b>AFFINE CIPHER</b> — Enkripsi: <code>E(x) = (ax + b) mod 26</code> &nbsp;|&nbsp;
+      Dekripsi: <code>D(x) = a⁻¹(x - b) mod 26</code><br>
+      Nilai a yang valid (relatif prima 26): 1,3,5,7,9,11,15,17,19,21,23,25
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">INPUT</div>
+        <label>Plaintext / Ciphertext</label>
+        <textarea id="aff-text" placeholder="Ketik teks..."></textarea>
+        <div class="row2">
+          <div>
+            <label>Kunci a</label>
+            <input type="number" id="aff-a" value="5" min="1" max="25">
+          </div>
+          <div>
+            <label>Kunci b (0–25)</label>
+            <input type="number" id="aff-b" value="8" min="0" max="25">
+          </div>
+        </div>
+        <div class="btns">
+          <button class="btn-e" onclick="send('affine','encrypt')">🔒 ENKRIPSI</button>
+          <button class="btn-d" onclick="send('affine','decrypt')">🔓 DEKRIPSI</button>
+          <button class="btn-c" onclick="clr('aff')">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">OUTPUT</div>
+        <label>Hasil</label>
+        <div class="out" id="aff-result">—</div>
+        <button class="copy" onclick="cp('aff-result')">⎘ Salin</button>
+        <div class="example">
+          <b>Contoh:</b><br>
+          Plaintext &nbsp;: HELLO<br>
+          a=5, b=8<br>
+          Ciphertext: RCLLA
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYFAIR -->
+  <section id="tab-playfair" class="panel">
+    <div class="info">
+      <b>PLAYFAIR CIPHER</b> — Enkripsi berbasis matriks 5×5.
+      Huruf I dan J digabung. Plaintext dibagi bigram (2 huruf).
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">INPUT</div>
+        <label>Plaintext / Ciphertext</label>
+        <textarea id="pf-text" placeholder="Ketik teks..."></textarea>
+        <label>Kunci</label>
+        <input type="text" id="pf-key" placeholder="contoh: MONARCHY" oninput="previewMatrix()">
+        <div class="btns">
+          <button class="btn-e" onclick="send('playfair','encrypt')">🔒 ENKRIPSI</button>
+          <button class="btn-d" onclick="send('playfair','decrypt')">🔓 DEKRIPSI</button>
+          <button class="btn-c" onclick="clr('pf')">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">OUTPUT</div>
+        <label>Hasil</label>
+        <div class="out" id="pf-result">—</div>
+        <button class="copy" onclick="cp('pf-result')">⎘ Salin</button>
+        <label style="margin-top:16px">Matriks 5×5</label>
+        <div class="matrix-box" id="pf-matrix">Masukkan kunci...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HILL -->
+  <section id="tab-hill" class="panel">
+    <div class="info">
+      <b>HILL CIPHER</b> — Enkripsi: <code>C = K × P (mod 26)</code>&nbsp;
+      Dekripsi: <code>P = K⁻¹ × C (mod 26)</code><br>
+      Matriks kunci 2×2 harus memiliki invers modulo 26.
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">INPUT</div>
+        <label>Plaintext / Ciphertext</label>
+        <textarea id="hil-text" placeholder="Ketik teks..."></textarea>
+        <label>Matriks Kunci 2×2</label>
+        <div class="mat-input">
+          <div class="mat-row">
+            <input type="number" id="h00" value="6"  class="mc">
+            <input type="number" id="h01" value="24" class="mc">
+          </div>
+          <div class="mat-row">
+            <input type="number" id="h10" value="1"  class="mc">
+            <input type="number" id="h11" value="13" class="mc">
+          </div>
+        </div>
+        <div class="btns">
+          <button class="btn-e" onclick="send('hill','encrypt')">🔒 ENKRIPSI</button>
+          <button class="btn-d" onclick="send('hill','decrypt')">🔓 DEKRIPSI</button>
+          <button class="btn-c" onclick="clr('hil')">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">OUTPUT</div>
+        <label>Hasil</label>
+        <div class="out" id="hil-result">—</div>
+        <button class="copy" onclick="cp('hil-result')">⎘ Salin</button>
+        <div class="example">
+          <b>Contoh:</b><br>
+          Plaintext &nbsp;: HELP<br>
+          Matrix &nbsp;&nbsp;&nbsp;: [[6,24],[1,13]]<br>
+          Ciphertext: HIAT
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENIGMA -->
+  <section id="tab-enigma" class="panel">
+    <div class="info">
+      <b>ENIGMA CIPHER</b> — Simulasi mesin Enigma: 3 Rotor + Reflektor UKW-B + Plugboard.
+      Simetrik: setting enkripsi = setting dekripsi.
+    </div>
+    <div class="card full">
+      <div class="card-title">⚙ KONFIGURASI ENIGMA</div>
+      <div class="rotor-cfg">
+        <div class="r-slot">
+          <div class="r-top">ROTOR KIRI</div>
+          <select id="er0">
+            <option value="0">Rotor I</option>
+            <option value="1" selected>Rotor II</option>
+            <option value="2">Rotor III</option>
+            <option value="3">Rotor IV</option>
+            <option value="4">Rotor V</option>
+          </select>
+          <label>Posisi Awal</label>
+          <input type="text" id="ep0" value="A" maxlength="1" class="pos" oninput="this.value=this.value.toUpperCase()">
+          <div class="wheel" id="rw0">A</div>
+        </div>
+        <div class="r-slot">
+          <div class="r-top">ROTOR TENGAH</div>
+          <select id="er1">
+            <option value="0">Rotor I</option>
+            <option value="1">Rotor II</option>
+            <option value="2" selected>Rotor III</option>
+            <option value="3">Rotor IV</option>
+            <option value="4">Rotor V</option>
+          </select>
+          <label>Posisi Awal</label>
+          <input type="text" id="ep1" value="A" maxlength="1" class="pos" oninput="this.value=this.value.toUpperCase()">
+          <div class="wheel" id="rw1">A</div>
+        </div>
+        <div class="r-slot">
+          <div class="r-top">ROTOR KANAN</div>
+          <select id="er2">
+            <option value="0">Rotor I</option>
+            <option value="1">Rotor II</option>
+            <option value="2">Rotor III</option>
+            <option value="3" selected>Rotor IV</option>
+            <option value="4">Rotor V</option>
+          </select>
+          <label>Posisi Awal</label>
+          <input type="text" id="ep2" value="A" maxlength="1" class="pos" oninput="this.value=this.value.toUpperCase()">
+          <div class="wheel" id="rw2">A</div>
+        </div>
+      </div>
+      <label>Plugboard (contoh: AB CD EF)</label>
+      <input type="text" id="eng-plug" placeholder="AB CD EF..." style="text-transform:uppercase;margin-top:6px">
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">INPUT</div>
+        <label>Teks (Enkripsi = Dekripsi dengan setting sama)</label>
+        <textarea id="eng-text" placeholder="Ketik teks..."></textarea>
+        <div class="btns">
+          <button class="btn-e" onclick="send('enigma','process')">⚡ PROSES</button>
+          <button class="btn-c" onclick="clr('eng')">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">OUTPUT</div>
+        <label>Hasil</label>
+        <div class="out" id="eng-result">—</div>
+        <button class="copy" onclick="cp('eng-result')">⎘ Salin</button>
+        <label style="margin-top:16px">Posisi Rotor Akhir</label>
+        <div class="rotor-disp">
+          <div class="rd"><span id="rd0">A</span><small>KIRI</small></div>
+          <div class="rd"><span id="rd1">A</span><small>TENGAH</small></div>
+          <div class="rd"><span id="rd2">A</span><small>KANAN</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>CryptoCipher v1.0 &nbsp;·&nbsp; Python + Flask &nbsp;·&nbsp; Tugas Kriptografi 2026</footer>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
